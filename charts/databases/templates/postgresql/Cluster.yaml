@@ -4,6 +4,15 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: {{ include "databases.fullname" . }}-postgres
+  annotations:
+    # Prevents Helm from deleting this resource during upgrades (e.g. when an
+    # immutable field like storage.size changes). Deleting the Cluster CR
+    # cascades to PVC deletion → data loss.
+    # To resize storage: kubectl patch pvc <name> -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'
+    "helm.sh/resource-policy": "keep"
+    {{- with $pg.clusterAnnotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   labels:
     {{- include "databases.labels" . | nindent 4 }}
 spec:
@@ -17,6 +26,15 @@ spec:
   startDelay: 30
   stopDelay: 100
   primaryUpdateStrategy: unsupervised
+
+  # Propagates the resource-policy annotation to pods and PVCs so they are
+  # also protected from accidental deletion.
+  inheritedMetadata:
+    annotations:
+      "helm.sh/resource-policy": "keep"
+      {{- with $pg.inheritedAnnotations }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
 
   postgresql:
     parameters:
