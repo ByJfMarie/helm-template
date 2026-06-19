@@ -8,6 +8,10 @@ database:
 postgres:
   instances: 1
   version: "16.3"
+  # Extra annotations added to the Cluster CR (merged with helm.sh/resource-policy: keep).
+  clusterAnnotations: {}
+  # Extra annotations propagated to all pods and PVCs managed by the Cluster.
+  inheritedAnnotations: {}
   storage:
     size: 5Gi
     storageClassName: ""
