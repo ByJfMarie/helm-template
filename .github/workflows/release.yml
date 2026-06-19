@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write  # nécessaire pour déclencher pages.yml
 
     steps:
       - uses: actions/checkout@v4
@@ -31,3 +32,10 @@ jobs:
           skip_existing: true
         env:
           CR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GITHUB_TOKEN ne peut pas déclencher d'autres workflows (sécurité GitHub).
+      # On force le déploiement GitHub Pages après chaque release de chart.
+      - name: Deploy GitHub Pages
+        run: gh workflow run pages.yml
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
